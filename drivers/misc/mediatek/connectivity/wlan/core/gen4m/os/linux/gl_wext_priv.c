@@ -947,14 +947,16 @@ static int compat_priv(IN struct net_device *prNetDev,
 	int ret = 0;
 #ifdef CONFIG_COMPAT
 	struct compat_iw_point *iwp_compat = NULL;
-	struct iw_point iwp;
+	struct iw_point iwp = { 0 };
+	int is_compat;
 #endif
 
 	if (!prIwReqData)
 		return -EINVAL;
 
 #ifdef CONFIG_COMPAT
-	if (prIwReqInfo->flags & IW_REQUEST_FLAG_COMPAT) {
+	is_compat = prIwReqInfo->flags & IW_REQUEST_FLAG_COMPAT;
+	if (is_compat) {
 		iwp_compat = (struct compat_iw_point *) &prIwReqData->data;
 		iwp.pointer = compat_ptr(iwp_compat->pointer);
 		iwp.length = iwp_compat->length;
@@ -969,7 +971,7 @@ static int compat_priv(IN struct net_device *prNetDev,
 				(union iwreq_data *)prIwp, pcExtra);
 
 #ifdef CONFIG_COMPAT
-	if (prIwReqInfo->flags & IW_REQUEST_FLAG_COMPAT) {
+	if (is_compat) {
 		iwp_compat->pointer = ptr_to_compat(iwp.pointer);
 		iwp_compat->length = iwp.length;
 		iwp_compat->flags = iwp.flags;
